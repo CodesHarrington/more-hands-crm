@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 /* Layout: an app shell. Sticky top bar with the four views (Pipeline, Companies, People, Tasks); a record opens as a full profile page with About, Timeline and Next step columns. */
 :root{
   --bg:#f1f3f6; --panel:#ffffff; --ink:#15202b; --soft:#5b6773; --rule:#d8dde3; --field:#f8f9fb; --col:#e7ebf0;
