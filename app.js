@@ -599,5 +599,23 @@
     setInterval(()=>{if(!typing()&&$("modal").hidden)paintBadge()},60000);
   }
   $("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
+  // ---------- Phone app: install + offline ----------
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  let deferredInstall=null;
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstallBar()});
+  const standalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  function showInstallBar(){
+    if(standalone())return;try{if(localStorage.getItem("mh-install-dismissed"))return}catch(e){}
+    if(document.querySelector(".installbar"))return;
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const mobile=/iphone|ipad|ipod|android/i.test(navigator.userAgent);
+    if(!deferredInstall&&!(ios||mobile))return;
+    const bar=el("div",{class:"installbar",role:"region","aria-label":"Install the app"},el("img",{src:"icons/icon-192.png",alt:""}),
+      el("p",{},el("b",{text:"Put More Hands on your phone"}),deferredInstall?"Install it as an app: own icon, full screen, notifications.":ios?"In Safari tap Share, then Add to Home Screen.":"Open your browser menu, then Install app or Add to Home screen."),
+      el("div",{class:"toolbar"},deferredInstall?el("button",{type:"button",text:"Install",onclick:async()=>{deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});deferredInstall=null;bar.remove()}}):null,
+        el("button",{type:"button",class:"x","aria-label":"Not now",text:"✕",onclick:()=>{try{localStorage.setItem("mh-install-dismissed","1")}catch(e){}bar.remove()}})));
+    document.body.appendChild(bar);
+  }
+  setTimeout(showInstallBar,2500);
+
   start().catch(e=>{app.replaceChildren(el("p",{class:"note",text:"Something went wrong loading the CRM: "+(e&&e.message||e)}))});
 })();
