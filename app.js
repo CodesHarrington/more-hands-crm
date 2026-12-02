@@ -338,6 +338,7 @@
       if(res.error){
         const m=res.error.message||"";
         msg.textContent=/already registered|already exists/i.test(m)?"You've already set a password. Tap \"I already have a password\" and sign in."
+          :/invalid login/i.test(m)&&mode==="create"?"This email was already set up (maybe with an emailed link). Tap \"Email me a link to set my password\" below."
           :/invalid login/i.test(m)?"That email and password don't match. First time? Tap \"First time? Set your password\"."
           :/not confirmed/i.test(m)?"This account still needs confirming. Ask Cody to switch off email confirmation in Supabase."
           :"Couldn't sign in: "+m;
@@ -345,8 +346,36 @@
       }
       start();
     });
-    gate(title,intro,form,sw);paint();email.focus();
+    const reset=el("button",{type:"button",class:"btn small",text:"Email me a link to set my password",onclick:async()=>{
+      const v=email.value.trim();if(!v){msg.textContent="Type your email first.";email.focus();return}
+      reset.disabled=true;msg.textContent="Sending…";
+      const {error}=await sb.auth.resetPasswordForEmail(v,{redirectTo:location.origin+location.pathname});
+      reset.disabled=false;
+      msg.textContent=error?(/rate|429|too many/i.test(error.message)?"Too many emails sent this hour. Try again in an hour.":"Couldn't send it: "+error.message):"Check your email and tap the link. It brings you back here to pick a password.";
+    }});
+    gate(title,intro,form,el("div",{class:"toolbar"},sw,reset));paint();email.focus();
   }
+
+  // Set or change your password while signed in (also opens after a "set my password" email link)
+  function passwordModal(intro){
+    const m=$("modal");m.replaceChildren();
+    const p1=el("input",{id:"pw1",type:"password",autocomplete:"new-password",placeholder:"At least 8 characters"});
+    const p2=el("input",{id:"pw2",type:"password",autocomplete:"new-password",placeholder:"Type it again"});
+    const msg=el("p",{class:"status"});
+    m.append(el("h2",{id:"modalTitle",text:"Set your password"}),el("p",{class:"note",text:intro||"Pick the password you'll use to sign in from now on."}),
+      el("label",{},"New password",p1),el("label",{},"Password again",p2),msg,
+      el("div",{class:"toolbar"},el("button",{type:"button",class:"btn",text:"Cancel",onclick:closeModal}),
+        el("button",{type:"button",class:"btn primary",text:"Save password",onclick:async()=>{
+          if(p1.value.length<8){msg.textContent="Use at least 8 characters.";p1.focus();return}
+          if(p1.value!==p2.value){msg.textContent="The two passwords don't match.";p2.focus();return}
+          msg.textContent="Saving…";
+          const {error}=await sb.auth.updateUser({password:p1.value});
+          if(error){msg.textContent="Couldn't save: "+error.message;return}
+          closeModal();toast("Password saved. Use it next time you sign in.");
+        }})));
+    $("scrim").hidden=false;m.hidden=false;p1.focus();
+  }
+  $("passBtn").addEventListener("click",()=>passwordModal());
   function setupScreen(){
     gate(el("h1",{text:"Almost ready"}),el("p",{class:"note",text:"The CRM website is up, but it isn't connected to its database yet. Cody's setting that up. Once it's done, this page becomes the sign-in screen."}));
   }
@@ -354,7 +383,10 @@
   async function start(){
     const cfg=window.MH_CONFIG||{};
     if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){setupScreen();return}
-    if(!sb)sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
+    if(!sb){
+      sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
+      sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")setTimeout(()=>passwordModal("You're signed in from the email link. Pick your password now."),300)});
+    }
     const {data:{session}}=await sb.auth.getSession();
     if(location.search.includes("code="))history.replaceState(null,"",location.pathname+location.hash);
     if(!session){signInScreen();return}
