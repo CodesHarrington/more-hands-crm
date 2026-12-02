@@ -302,35 +302,70 @@
 
   // ---------- Sign-in ----------
   function gate(...kids){$("topbar").hidden=true;app.replaceChildren(el("div",{class:"gate"},el("section",{class:"panel"},el("div",{class:"brand"},el("i",{"aria-hidden":"true"}),"More Hands CRM"),...kids)))}
-  function signInScreen(note){
-    const email=el("input",{id:"login-email",type:"email",autocomplete:"email",placeholder:"you@morehands.com.au"});
+  function signInScreen(note,firstTime){
+    let mode=firstTime?"create":"signin";
+    const email=el("input",{id:"login-email",type:"email",autocomplete:"username",placeholder:"you@morehands.com.au"});
+    const pass=el("input",{id:"login-pass",type:"password",autocomplete:"current-password",placeholder:"At least 8 characters"});
+    const pass2=el("input",{id:"login-pass2",type:"password",autocomplete:"new-password",placeholder:"Type it again"});
+    const pass2Label=el("label",{},"Password again",pass2);
     const msg=el("p",{class:"status",text:note||""});
-    const btn=el("button",{type:"submit",class:"btn primary",text:"Email me a sign-in link"});
-    const form=el("form",{style:"display:grid;gap:10px"},el("label",{},"Your email",email),btn,msg);
-    form.addEventListener("submit",async e=>{e.preventDefault();const v=email.value.trim();if(!v){email.focus();return}
-      btn.disabled=true;msg.textContent="Sending…";
-      const {error}=await sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}});
-      btn.disabled=false;msg.textContent=error?"Couldn't send the link: "+error.message:"Check your email and tap the link. You can close this tab.";});
-    gate(el("h1",{text:"Sign in"}),el("p",{class:"note",text:"For Cody and OJ only. We'll email you a link, no password needed."}),form);
-    email.focus();
+    const btn=el("button",{type:"submit",class:"btn primary"});
+    const title=el("h1");const intro=el("p",{class:"note"});
+    const sw=el("button",{type:"button",class:"btn small"});
+    function paint(){
+      const c=mode==="create";
+      title.textContent=c?"Set your password":"Sign in";
+      intro.textContent=c?"First time here? Pick a password for the CRM. Only emails on the team list get in.":"For Cody and OJ only.";
+      btn.textContent=c?"Create my password":"Sign in";
+      sw.textContent=c?"I already have a password":"First time? Set your password";
+      pass.setAttribute("autocomplete",c?"new-password":"current-password");
+      pass2Label.hidden=!c;msg.textContent="";
+    }
+    sw.addEventListener("click",()=>{mode=mode==="create"?"signin":"create";paint();email.focus()});
+    const form=el("form",{style:"display:grid;gap:10px"},el("label",{},"Your email",email),el("label",{},"Password",pass),pass2Label,btn,msg);
+    form.addEventListener("submit",async e=>{e.preventDefault();
+      const v=email.value.trim(),p=pass.value;
+      if(!v){email.focus();return}
+      if(p.length<8){msg.textContent="Use at least 8 characters.";pass.focus();return}
+      if(mode==="create"&&p!==pass2.value){msg.textContent="The two passwords don't match.";pass2.focus();return}
+      btn.disabled=true;msg.textContent=mode==="create"?"Setting up…":"Signing in…";
+      let res;
+      if(mode==="create"){
+        res=await sb.auth.signUp({email:v,password:p});
+        if(!res.error&&!res.data.session)res=await sb.auth.signInWithPassword({email:v,password:p});
+      }else res=await sb.auth.signInWithPassword({email:v,password:p});
+      btn.disabled=false;
+      if(res.error){
+        const m=res.error.message||"";
+        msg.textContent=/already registered|already exists/i.test(m)?"You've already set a password. Tap \"I already have a password\" and sign in."
+          :/invalid login/i.test(m)?"That email and password don't match. First time? Tap \"First time? Set your password\"."
+          :/not confirmed/i.test(m)?"This account still needs confirming. Ask Cody to switch off email confirmation in Supabase."
+          :"Couldn't sign in: "+m;
+        return;
+      }
+      start();
+    });
+    gate(title,intro,form,sw);paint();email.focus();
   }
   function setupScreen(){
     gate(el("h1",{text:"Almost ready"}),el("p",{class:"note",text:"The CRM website is up, but it isn't connected to its database yet. Cody's setting that up. Once it's done, this page becomes the sign-in screen."}));
   }
+  let started=false;
   async function start(){
     const cfg=window.MH_CONFIG||{};
     if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){setupScreen();return}
-    sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
+    if(!sb)sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:"pkce",detectSessionInUrl:true,persistSession:true}});
     const {data:{session}}=await sb.auth.getSession();
     if(location.search.includes("code="))history.replaceState(null,"",location.pathname+location.hash);
     if(!session){signInScreen();return}
     const {data:allowed,error}=await sb.rpc("is_allowed");
-    if(error||!allowed){await sb.auth.signOut();signInScreen("That email isn't on the list. Ask Cody to add you.");return}
+    if(error||!allowed){await sb.auth.signOut();signInScreen("That email isn't on the team list yet. Ask Cody to add it in Supabase, then sign in again.");return}
+    if(started)return;started=true;
     $("topbar").hidden=false;
     const em=(session.user.email||"").toLowerCase();
     try{if(!localStorage.getItem("mh-me")){me=/oj|oliver/.test(em)?"OJ":"Cody";paintMe()}}catch(e){}
     route();await loadAll();listen();
   }
-  $("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.hash="";signInScreen("Signed out.")});
+  $("signOutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.reload()});
   start().catch(e=>{app.replaceChildren(el("p",{class:"note",text:"Something went wrong loading the CRM: "+(e&&e.message||e)}))});
 })();
