@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1f4fd1">
+<title>Your Assistant Questionnaire | More Hands</title>
+<meta name="description" content="Tell us the role you need help with, so we can set up your Claude assistant.">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f1f3f6;--panel:#fff;--ink:#15202b;--soft:#5b6773;--rule:#d8dde3;--field:#f8f9fb;--accent:#1f4fd1;--accent-ink:#fff;--accent-soft:#e3eafc;--late:#b42318;--display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;--body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:var(--panel);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.top img{width:28px;height:28px;border-radius:7px}
+.top b{font-family:var(--display);font-size:20px}
+.top .step{margin-left:auto;font-size:13px;color:var(--soft)}
+.bar{height:4px;background:var(--rule)}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+header.intro{padding-block:26px 8px}
+.eyebrow{font:600 13px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0 0 10px}
+.lead{color:var(--soft);margin:0 0 6px}
+section.card{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:22px;margin:16px 0;display:grid;gap:16px}
+section.card h2{font-family:var(--display);font-size:26px;margin:0}
+section.card p.sub{margin:-8px 0 0;color:var(--soft);font-size:14.5px}
+label.q,div.q{display:grid;gap:6px;font-size:15px;font-weight:600}
+.chip{font-weight:400}
+label.q small{font-weight:400;color:var(--soft);font-size:13.5px}
+input,select,textarea{font:400 16px var(--body);color:var(--ink);background:var(--field);border:1px solid var(--rule);border-radius:9px;padding:11px 12px;width:100%;min-width:0}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.role{position:relative;display:block;border:1.5px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--panel)}
+.role input{position:absolute;opacity:0;pointer-events:none}
+.role b{display:block;font-size:15.5px}
+.role span{display:block;color:var(--soft);font-size:13.5px;line-height:1.4;margin-top:2px}
+.role:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.role:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:7px 12px;font-size:14.5px;cursor:pointer;background:var(--field)}
+.chip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.chip input{width:auto;margin:0}
+.nav{display:flex;gap:10px;justify-content:space-between;margin:6px 0 40px}
+button{font:600 16px var(--body);border:0;border-radius:10px;padding:13px 20px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--rule)}
+button:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--late);font-size:14.5px;margin:0}
+.fine{font-size:13px;color:var(--soft);margin:0}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;padding:40px 22px}
+.done .big{font-family:var(--display);font-size:34px;font-weight:700;margin:0 0 8px}
+.saved{font-size:12.5px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><img src="icons/icon-192.png" alt=""><b>More Hands</b><span class="step" id="stepLabel">Step 1 of 7</span></div><div class="bar"><i id="barFill"></i></div></div>
+
+<main class="wrap">
+<header class="intro" id="intro">
+  <p class="eyebrow">Your assistant questionnaire</p>
+  <h1>Tell us the job you need help with</h1>
+  <p class="lead">We set up Claude to do the grunt work of one role in your business, in your voice, in your own Claude account. These answers tell us what to build. It takes about 15 minutes, and your answers save on this device as you go.</p>
+  <p class="fine">Please don't put passwords, bank details or anything you'd rather not share. We'll go through the rest together on a call.</p>
+</header>
+
+<form id="form" novalidate>
+<div class="trap" aria-hidden="true"><label>Company site <input name="company_site" tabindex="-1" autocomplete="off"></label></div>
+
+<!-- 1 -->
+<section class="card" data-step="1">
+  <h2>About you</h2>
+  <div class="two">
+    <label class="q">Your name <input name="name" data-q="Name" autocomplete="name" required></label>
+    <label class="q">Your title <small>e.g. Owner, Site Supervisor</small><input name="title" data-q="Title" autocomplete="organization-title"></label>
+  </div>
+  <div class="two">
+    <label class="q">Business name <input name="business" data-q="Business" autocomplete="organization" required></label>
+    <label class="q">Website <input name="website" data-q="Website" inputmode="url"></label>
+  </div>
+  <div class="two">
+    <label class="q">Email <input name="email" data-q="Email" type="email" autocomplete="email"></label>
+    <label class="q">Mobile <input name="phone" data-q="Phone" type="tel" autocomplete="tel"></label>
+  </div>
+  <label class="q">What does the business do? <small>One sentence, the way a customer would say it</small><input name="what" data-q="What the business does"></label>
+  <div class="two">
+    <label class="q">Area you work in <input name="area" data-q="Area"></label>
+    <label class="q">How many people in the team?
+      <select name="team_size" data-q="Team size"><option value="">Pick one</option><option>Just me</option><option>2 to 5</option><option>6 to 15</option><option>16 to 50</option><option>50+</option></select></label>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="card" data-step="2" hidden>
+  <h2>The role you need</h2>
+  <p class="sub">Pick the one that sounds most like the help you need. You can add more later.</p>
+  <div class="roles" role="radiogroup" aria-label="Role">
+    <label class="role"><input type="radio" name="role" value="Site Coordinator"><b>Site Coordinator</b><span>Morning brief, end of day notes, chasing trades and deliveries</span></label>
+    <label class="role"><input type="radio" name="role" value="Quote Writer"><b>Quote and Tender Writer</b><span>Turns your numbers and notes into finished quotes, same day</span></label>
+    <label class="role"><input type="radio" name="role" value="Office Admin"><b>Office Admin / Inbox</b><span>Sorts your inbox, drafts replies, chases paperwork</span></label>
+    <label class="role"><input type="radio" name="role" value="Client Updates"><b>Client Updates</b><span>Progress updates to your clients so they stop ringing you</span></label>
+    <label class="role"><input type="radio" name="role" value="Variations"><b>Variations</b><span>Writes up variations from site notes and keeps the log</span></label>
+    <label class="role"><input type="radio" name="role" value="Safety Paperwork"><b>Safety Paperwork</b><span>Drafts SWMS, toolbox talks and inductions from your templates</span></label>
+    <label class="role"><input type="radio" name="role" value="Estimator's Assistant"><b>Estimator's Assistant</b><span>Prices from your own price list, compares supplier quotes</span></label>
+    <label class="role"><input type="radio" name="role" value="Something else"><b>Something else</b><span>Tell us the job and we'll work it out with you</span></label>
+  </div>
+  <label class="q" id="otherWrap" hidden>Describe the role <input name="role_other" data-q="Role (something else)"></label>
+  <label class="q">If you could hire one more person tomorrow, what would they do all day? <textarea name="hire" data-q="If you hired one more person, what would they do?"></textarea></label>
+  <label class="q">The 3 jobs you most want off your plate <small>One per line, with roughly how often and how long each takes</small><textarea name="jobs" data-q="Top 3 jobs to take off you (how often, how long)" placeholder="e.g. Writing up quotes, 4 a week, about an hour each"></textarea></label>
+  <div class="two">
+    <label class="q">Hours a week these jobs take you
+      <select name="hours" data-q="Hours a week on these jobs"><option value="">Pick one</option><option>Under 3</option><option>3 to 5</option><option>5 to 10</option><option>10 to 20</option><option>20+</option></select></label>
+    <label class="q">When do you usually do them?
+      <select name="when" data-q="When they get done"><option value="">Pick one</option><option>During the day</option><option>Early morning</option><option>Nights</option><option>Weekends</option><option>They often don't get done</option></select></label>
+  </div>
+  <label class="q">What happens when they don't get done? <textarea name="cost" data-q="What happens when they don't get done"></textarea></label>
+</section>
+
+<!-- 3: role specific -->
+<section class="card" data-step="3" hidden>
+  <h2>About that job</h2>
+  <p class="sub" id="roleSub">A few questions about how the job works today.</p>
+  <div data-role="Site Coordinator" hidden class="rs">
+    <label class="q">How many jobs are live at once? <input name="sc_jobs" data-q="Live jobs at once"></label>
+    <label class="q">Where do you keep your trades and suppliers? <small>Phone contacts, spreadsheet, job software</small><input name="sc_trades" data-q="Where trades and suppliers are kept"></label>
+    <label class="q">How do you capture what happened on site each day? <small>Voice memo, notes app, paper, nothing</small><input name="sc_notes" data-q="How site notes are captured"></label>
+    <label class="q">What time do you start your day? <input name="sc_start" data-q="Start time"></label>
+    <label class="q">What would you want in a morning brief? <textarea name="sc_brief" data-q="What a morning brief should include"></textarea></label>
+  </div>
+  <div data-role="Quote Writer" hidden class="rs">
+    <label class="q">Who works out the prices? <input name="qw_who" data-q="Who prices quotes"></label>
+    <label class="q">How many quotes a month, and how long does each write-up take? <input name="qw_volume" data-q="Quotes a month and write-up time"></label>
+    <label class="q">Do you have a quote template? <select name="qw_template" data-q="Quote template"><option value="">Pick one</option><option>Yes, a Word or PDF template</option><option>Yes, in our software</option><option>No, we start fresh each time</option></select></label>
+    <label class="q">Are your standard inclusions, exclusions and terms written down? <select name="qw_terms" data-q="Inclusions, exclusions and terms written down"><option value="">Pick one</option><option>Yes</option><option>Some of it</option><option>No</option></select></label>
+    <label class="q">How do quotes go out and get followed up today? <textarea name="qw_follow" data-q="How quotes are sent and followed up"></textarea></label>
+  </div>
+  <div data-role="Office Admin" hidden class="rs">
+    <label class="q">Roughly how many emails a day? <input name="oa_volume" data-q="Emails a day"></label>
+    <label class="q">What emails come in over and over? <textarea name="oa_types" data-q="Common emails"></textarea></label>
+    <label class="q">What paperwork do you have to chase? <small>Insurances, licences, certificates, signed forms</small><textarea name="oa_chase" data-q="Paperwork to chase"></textarea></label>
+    <label class="q">When would you want your inbox sorted? <input name="oa_time" data-q="Inbox sort time"></label>
+  </div>
+  <div data-role="Client Updates" hidden class="rs">
+    <label class="q">How many clients need updates at once? <input name="cu_count" data-q="Clients needing updates"></label>
+    <label class="q">How often should they get an update, and how? <small>Weekly email, portal, text</small><input name="cu_how" data-q="Update frequency and channel"></label>
+    <label class="q">What goes in a good update? <textarea name="cu_what" data-q="What goes in an update"></textarea></label>
+  </div>
+  <div data-role="Variations" hidden class="rs">
+    <label class="q">How are variations recorded today? <textarea name="va_now" data-q="How variations are recorded now"></textarea></label>
+    <label class="q">Who prices and approves them? <input name="va_who" data-q="Who prices and approves variations"></label>
+    <label class="q">Do you have a variation form or template? <select name="va_template" data-q="Variation template"><option value="">Pick one</option><option>Yes</option><option>No</option></select></label>
+  </div>
+  <div data-role="Safety Paperwork" hidden class="rs">
+    <label class="q">Which documents? <small>SWMS, toolbox talks, inductions, other</small><input name="sp_docs" data-q="Safety documents needed"></label>
+    <label class="q">Do you have templates for them? <select name="sp_template" data-q="Safety templates"><option value="">Pick one</option><option>Yes</option><option>Some</option><option>No</option></select></label>
+    <label class="q">Who checks and signs them off? <input name="sp_who" data-q="Who signs off safety documents"></label>
+  </div>
+  <div data-role="Estimator's Assistant" hidden class="rs">
+    <label class="q">Where is your price list? <small>Spreadsheet, estimating software, in your head</small><input name="es_list" data-q="Where the price list lives"></label>
+    <label class="q">What kinds of jobs do you estimate? <textarea name="es_jobs" data-q="Jobs estimated"></textarea></label>
+    <label class="q">How do supplier and subbie quotes come in? <input name="es_quotes" data-q="How supplier and subbie quotes arrive"></label>
+  </div>
+  <div data-role="Something else" hidden class="rs">
+    <label class="q">Walk us through how that job is done today <textarea name="se_how" data-q="How the job is done today"></textarea></label>
+  </div>
+  <label class="q">Anything else about how this job works? <textarea name="job_more" data-q="More about how the job works"></textarea></label>
+</section>
+
+<!-- 4 -->
+<section class="card" data-step="4" hidden>
+  <h2>How you sound</h2>
+  <p class="sub">Your assistant writes like you. We'll also ask for 3 real emails you're happy with on our call.</p>
+  <div class="q" role="group" aria-label="Writing style"><span>How would you describe how you write?</span>
+    <div class="checks" data-q="Writing style" data-group="tone">
+      <label class="chip"><input type="checkbox" value="Short and to the point">Short and to the point</label>
+      <label class="chip"><input type="checkbox" value="Friendly and casual">Friendly and casual</label>
+      <label class="chip"><input type="checkbox" value="Professional">Professional</label>
+      <label class="chip"><input type="checkbox" value="Warm">Warm</label>
+      <label class="chip"><input type="checkbox" value="Straight talking">Straight talking</label>
+    </div></div>
+  <label class="q">How do you sign off? <small>e.g. "Cheers, Jase"</small><input name="signoff" data-q="Sign-off"></label>
+  <label class="q">Words or phrases you'd never use <input name="never_words" data-q="Words never to use"></label>
+  <label class="q">Paste a message you've sent that sounds like you <small>Optional. Leave out anything private</small><textarea name="example" data-q="Example message"></textarea></label>
+</section>
+
+<!-- 5 -->
+<section class="card" data-step="5" hidden>
+  <h2>Rules</h2>
+  <p class="sub">Your assistant drafts. You or your team check and send. Nothing goes out on its own.</p>
+  <label class="q">What should it never do or say? <textarea name="never_do" data-q="Never do or say"></textarea></label>
+  <label class="q">Who looks after money, variations, complaints and anything legal? <small>Names, so it knows who to send those to</small><textarea name="approvers" data-q="Who handles money, variations, complaints, legal"></textarea></label>
+  <label class="q">Anything it should stay right away from? <input name="confidential" data-q="Off limits"></label>
+</section>
+
+<!-- 6 -->
+<section class="card" data-step="6" hidden>
+  <h2>Your tools</h2>
+  <div class="two">
+    <label class="q">Email and calendar
+      <select name="email_sys" data-q="Email and calendar"><option value="">Pick one</option><option>Outlook / Microsoft 365</option><option>Gmail / Google Workspace</option><option>Other</option><option>Not sure</option></select></label>
+    <label class="q">Where files live
+      <select name="files" data-q="Where files live"><option value="">Pick one</option><option>OneDrive / SharePoint</option><option>Google Drive</option><option>Dropbox</option><option>On the computer</option><option>Not sure</option></select></label>
+  </div>
+  <div class="q" role="group" aria-label="Software"><span>Job or business software you use</span>
+    <div class="checks" data-q="Software" data-group="software">
+      <label class="chip"><input type="checkbox" value="Buildxact">Buildxact</label>
+      <label class="chip"><input type="checkbox" value="WunderBuild">WunderBuild</label>
+      <label class="chip"><input type="checkbox" value="Procore">Procore</label>
+      <label class="chip"><input type="checkbox" value="simPRO">simPRO</label>
+      <label class="chip"><input type="checkbox" value="ServiceM8">ServiceM8</label>
+      <label class="chip"><input type="checkbox" value="Tradify">Tradify</label>
+      <label class="chip"><input type="checkbox" value="Fergus">Fergus</label>
+      <label class="chip"><input type="checkbox" value="AroFlo">AroFlo</label>
+      <label class="chip"><input type="checkbox" value="Xero">Xero</label>
+      <label class="chip"><input type="checkbox" value="MYOB">MYOB</label>
+      <label class="chip"><input type="checkbox" value="QuickBooks">QuickBooks</label>
+      <label class="chip"><input type="checkbox" value="Spreadsheets">Spreadsheets</label>
+    </div></div>
+  <label class="q">Anything else you use? <input name="software_other" data-q="Other software"></label>
+  <label class="q">How do you talk to clients, trades and suppliers? <small>Phone, text, email, WhatsApp, client portal</small><input name="comms" data-q="How they talk to clients, trades, suppliers"></label>
+  <div class="two">
+    <label class="q">Do you have Claude?
+      <select name="claude_plan" data-q="Claude plan"><option value="">Pick one</option><option>No, not yet</option><option>Free</option><option>Pro</option><option>Max</option><option>Team or Enterprise</option><option>Not sure</option></select></label>
+    <label class="q">Your main computer
+      <select name="computer" data-q="Computer"><option value="">Pick one</option><option>Mac</option><option>Windows</option><option>Mostly phone or tablet</option></select></label>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="card" data-step="7" hidden>
+  <h2>Timing and what success looks like</h2>
+  <label class="q">Anything you'd want done automatically at a set time? <small>e.g. a brief at 6:30am, a wrap-up at 3:30pm, a Friday summary</small><textarea name="schedule" data-q="Scheduled jobs wanted"></textarea></label>
+  <label class="q">Is your computer usually on in the morning and afternoon? <small>Scheduled jobs only run while it's on</small>
+    <select name="computer_on" data-q="Computer on during the day"><option value="">Pick one</option><option>Yes, most of the day</option><option>Only some of the day</option><option>Not usually</option></select></label>
+  <label class="q">In 30 days, how will you know it's worth it? <textarea name="success" data-q="How they'll know it's worth it in 30 days"></textarea></label>
+  <label class="q">Anything else we should know? <textarea name="more" data-q="Anything else"></textarea></label>
+  <label class="q">Best time for a 30 minute setup call? <input name="call_time" data-q="Best time for a call"></label>
+  <p class="fine">We use your answers only to set up your assistant. They're stored in Australia and only the More Hands team (Cody and OJ) can see them.</p>
+  <p class="err" id="err" role="alert"></p>
+</section>
+
+<div class="nav">
+  <button type="button" class="ghost" id="back" hidden>Back</button>
+  <span class="saved" id="saved" aria-live="polite"></span>
+  <button type="button" id="next">Next</button>
+  <button type="submit" id="send" hidden>Send my answers</button>
+</div>
+</form>
+
+<section class="card done" id="done" hidden>
+  <p class="big">Thanks, got it.</p>
+  <p>We'll look over your answers and be in touch within one business day to book your setup call.</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="config.js?v=9"></script>
+<script>
+(function(){
+  const form=document.getElementById("form"), steps=[...form.querySelectorAll("section[data-step]")], N=steps.length;
+  const back=document.getElementById("back"), next=document.getElementById("next"), send=document.getElementById("send");
+  const err=document.getElementById("err"), saved=document.getElementById("saved");
+  const KEY="mh-role-questionnaire";
+  let cur=0;
+
+  // Save as they go (this device only)
+  function store(){ try{ const d={}; form.querySelectorAll("input,select,textarea").forEach(el=>{ if(el.name==="company_site")return;
+      if(el.type==="radio"){ if(el.checked) d[el.name]=el.value; } else if(el.type==="checkbox"){ const g=el.closest("[data-group]").dataset.group; (d["_"+g]=d["_"+g]||[]); if(el.checked) d["_"+g].push(el.value); } else if(el.name) d[el.name]=el.value; });
+      localStorage.setItem(KEY,JSON.stringify(d)); saved.textContent="Saved on this device"; }catch(e){} }
+  function restore(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||"null"); if(!d)return;
+      form.querySelectorAll("input,select,textarea").forEach(el=>{ if(el.type==="radio") el.checked=d[el.name]===el.value;
+        else if(el.type==="checkbox"){ const g=el.closest("[data-group]").dataset.group; el.checked=(d["_"+g]||[]).includes(el.value); }
+        else if(el.name && d[el.name]!=null) el.value=d[el.name]; }); }catch(e){} }
+
+  function role(){ const r=form.querySelector("input[name=role]:checked"); return r?r.value:""; }
+  function showRole(){ const r=role();
+    document.getElementById("otherWrap").hidden = r!=="Something else";
+    form.querySelectorAll(".rs").forEach(b=>b.hidden = b.dataset.role!==r);
+    document.getElementById("roleSub").textContent = r ? "A few questions about how the "+(r==="Something else"?"job":r)+" job works today." : "Pick a role on the last step to see questions for it."; }
+
+  function show(i){ cur=i; steps.forEach((s,k)=>s.hidden=k!==i);
+    document.getElementById("intro").hidden = i!==0;
+    back.hidden=i===0; next.hidden=i===N-1; send.hidden=i!==N-1;
+    document.getElementById("stepLabel").textContent="Step "+(i+1)+" of "+N;
+    document.getElementById("barFill").style.width=((i+1)/N*100)+"%";
+    window.scrollTo({top:0,behavior:"smooth"}); }
+
+  function check(i){ err.textContent="";
+    if(i===0){ const n=form.name.value.trim(), b=form.business.value.trim(), e=form.email.value.trim(), p=form.phone.value.trim();
+      if(!n||!b){ alert("Please add your name and business name."); return false; }
+      if(!e&&!p){ alert("Please add an email or mobile so we can get back to you."); return false; }
+      if(e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ alert("That email doesn't look right."); return false; } }
+    if(i===1 && !role()){ alert("Please pick the role that sounds closest. 'Something else' is fine."); return false; }
+    return true; }
+
+  next.onclick=()=>{ if(check(cur)) show(Math.min(cur+1,N-1)); };
+  back.onclick=()=>show(Math.max(cur-1,0));
+  form.addEventListener("input",()=>{ store(); showRole(); });
+  form.addEventListener("change",()=>{ store(); showRole(); });
+
+  form.addEventListener("submit",async ev=>{ ev.preventDefault(); if(!check(0)){show(0);return;} if(!check(1)){show(1);return;}
+    const qa=[]; const r=role();
+    qa.push({q:"Role wanted",a:r==="Something else"?("Something else: "+form.role_other.value):r});
+    form.querySelectorAll("[data-q]").forEach(el=>{
+      const block=el.closest(".rs,#otherWrap"); if(block && block.hidden) return;
+      if(el.dataset.group){ const v=[...el.querySelectorAll("input:checked")].map(x=>x.value).join(", "); qa.push({q:el.dataset.q,a:v}); }
+      else qa.push({q:el.dataset.q,a:(el.value||"").trim()}); });
+    const payload={ name:form.name.value, business:form.business.value, email:form.email.value, phone:form.phone.value, title:form.title.value,
+      website:form.website.value, area:form.area.value, role:r==="Something else"&&form.role_other.value?form.role_other.value:r,
+      company_site:form.company_site.value, qa };
+    send.disabled=true; send.textContent="Sending…";
+    try{ const cfg=window.MH_CONFIG; const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:false}});
+      const {data,error}=await sb.rpc("submit_role_intake",{p:payload});
+      if(error||!data||!data.ok) throw new Error((data&&data.error)||"Something went wrong. Please try again.");
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      form.hidden=true; document.getElementById("intro").hidden=true; document.getElementById("done").hidden=false;
+      document.getElementById("stepLabel").textContent="Done"; document.getElementById("barFill").style.width="100%"; window.scrollTo({top:0});
+    }catch(e){ err.textContent=e.message||"Something went wrong. Please try again."; send.disabled=false; send.textContent="Send my answers"; }
+  });
+
+  restore(); showRole(); show(0);
+})();
+</script>
+</body>
+</html>
