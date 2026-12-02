@@ -42,6 +42,13 @@ create policy "team adds leads"    on public.leads for insert to authenticated w
 create policy "team edits leads"   on public.leads for update to authenticated using (public.is_allowed()) with check (public.is_allowed());
 create policy "team deletes leads" on public.leads for delete to authenticated using (public.is_allowed());
 
+-- Let signed-in people reach the table through the website (the rules above still decide what they can see).
+-- New Supabase projects don't do this automatically. Signed-out visitors get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.leads to authenticated;
+revoke all on public.leads from anon;
+revoke all on public.allowed_users from anon, authenticated;
+
 -- Live updates, so Cody and OJ see each other's changes straight away.
 do $$ begin
   alter publication supabase_realtime add table public.leads;
