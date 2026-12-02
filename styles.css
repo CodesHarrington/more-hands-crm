@@ -7,14 +7,6 @@
   --body:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f151b; --panel:#17202a; --ink:#e6ebf0; --soft:#9aa7b4; --rule:#2a3642; --field:#1c2631; --col:#131b23;
-  --accent:#7aa2ff; --accent-ink:#0b1220; --accent-soft:#1d2b4a;
-  --due:#f0b45a; --due-bg:#3a2a12; --late:#ff8a7a; --late-bg:#3d1a17; --won:#5fd39a; --won-bg:#123222; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f151b; --panel:#17202a; --ink:#e6ebf0; --soft:#9aa7b4; --rule:#2a3642; --field:#1c2631; --col:#131b23;
-  --accent:#7aa2ff; --accent-ink:#0b1220; --accent-soft:#1d2b4a;
-  --due:#f0b45a; --due-bg:#3a2a12; --late:#ff8a7a; --late-bg:#3d1a17; --won:#5fd39a; --won-bg:#123222; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;margin:0}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
