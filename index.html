@@ -10,23 +10,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header id="topbar" hidden>
   <div class="wrap">
-    <div class="brand"><i aria-hidden="true"></i>More Hands CRM</div>
+    <a class="brand" href="#home"><i aria-hidden="true"></i>More Hands</a>
     <nav aria-label="Views">
-      <a href="#pipeline" data-view="pipeline">Pipeline</a>
+      <a href="#home" data-view="home">Home</a>
+      <a href="#deals" data-view="deals">Deals</a>
       <a href="#companies" data-view="companies">Companies</a>
-      <a href="#people" data-view="people">People</a>
-      <a href="#tasks" data-view="tasks">Tasks</a>
+      <a href="#contacts" data-view="contacts">Contacts</a>
+      <a href="#tasks" data-view="tasks">Tasks <span class="badge" id="taskBadge" hidden></span></a>
     </nav>
-    <div class="spacer"></div>
+    <div class="searchwrap">
+      <input class="search" id="globalSearch" type="search" placeholder="Search everything" aria-label="Search companies, contacts and deals" autocomplete="off">
+      <div class="results" id="searchResults" hidden></div>
+    </div>
     <div class="me">I'm <span class="seg" id="meSeg" role="group" aria-label="Who's using this"><button type="button" data-me="Cody">Cody</button><button type="button" data-me="OJ">OJ</button></span></div>
-    <button class="btn primary" id="newBtn" type="button">New</button>
-    <button class="btn" id="passBtn" type="button">Password</button>
-    <button class="btn" id="signOutBtn" type="button">Sign out</button>
+    <div class="newmenu">
+      <button class="btn primary" id="newBtn" type="button" aria-haspopup="true" aria-expanded="false">Create</button>
+      <div class="menu" id="newMenu" hidden>
+        <button type="button" data-new="company">Company</button>
+        <button type="button" data-new="contact">Contact</button>
+        <button type="button" data-new="deal">Deal</button>
+        <button type="button" data-new="task">Task</button>
+      </div>
+    </div>
+    <button class="btn ghost" id="passBtn" type="button">Password</button>
+    <button class="btn ghost" id="signOutBtn" type="button">Sign out</button>
   </div>
 </header>
 <main><div class="wrap" id="app"><p class="note">Loading…</p></div></main>
@@ -34,7 +46,7 @@
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
 <div class="toast" id="toast" hidden role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
-<script src="config.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

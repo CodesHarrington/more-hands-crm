@@ -1,0 +1,5 @@
+-- More Hands CRM v2 (applied 2 Dec 2026 through the Supabase connector as migration "crm_v2_objects").
+-- Tables: companies, contacts, deals, tasks, activities. Same lock-down as setup.sql: only signed-in
+-- people on public.allowed_users can read or write (policy "team all" using public.is_allowed()).
+-- The old public.leads table is kept as a read-only backup of the first CRM.
+-- See the migration in Supabase (Database > Migrations) for the full definition.
