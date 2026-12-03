@@ -10,7 +10,7 @@
       prob:{"Onboarding":100,"Building":100,"Live":100,"Paused":100,"Ended":100},won:"Live",closed:["Ended"]}
   };
   const LIFECYCLES=["Lead","Opportunity","Customer","Partner","Not now","Lost"];
-  const SOURCES=["Lead Finder","Network","Referral","Website","Meta ad","Event","Inbound","Other"];
+  const SOURCES=["Lead Finder","Network","Referral","Website","Role questionnaire","Meta ad","LinkedIn","Event","Inbound","Other"];
   const OUTCOMES=["Connected","Left voicemail","No answer","Busy","Wrong number"];
   const TASK_TYPES=["Call","Email","To-do","Meeting"];
   const TABLES=["companies","contacts","deals","tasks","activities"];
@@ -335,7 +335,7 @@
   }
   function emptyState(h,p){return el("div",{class:"empty"},el("h2",{text:h}),el("p",{class:"note",text:p}))}
   function field(id,label,val,type,list){
-    if(type==="select")return el("label",{},label,el("select",{id},opts(list,val)));
+    if(type==="select"){const vals=list.map(o=>Array.isArray(o)?String(o[0]):String(o));const l=val!=null&&val!==""&&!vals.includes(String(val))?list.concat([val]):list;return el("label",{},label,el("select",{id},opts(l,val)))}
     if(type==="area")return el("label",{},label,el("textarea",{id},val||""));
     return el("label",{},label,el("input",{id,type:type||"text",value:val==null?"":String(val)}));
   }
