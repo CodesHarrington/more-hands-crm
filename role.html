@@ -307,7 +307,6 @@ button:disabled{opacity:.6}
 
   form.addEventListener("submit",async ev=>{ ev.preventDefault(); if(!check(0)){show(0);return;} if(!check(1)){show(1);return;}
     const qa=[]; const r=role();
-    qa.push({q:"Role wanted",a:r==="Something else"?("Something else: "+form.role_other.value):r});
     form.querySelectorAll("[data-q]").forEach(el=>{
       const block=el.closest(".rs,#otherWrap"); if(block && block.hidden) return;
       if(el.dataset.group){ const v=[...el.querySelectorAll("input:checked")].map(x=>x.value).join(", "); qa.push({q:el.dataset.q,a:v}); }
